@@ -1,5 +1,7 @@
 # Modellbahn Kamera Manager
 
+> 🌐 **Projektseite mit Bildern und Videos:** [kamera-linux.de/modellbahn-kamera-linux](https://kamera-linux.de/modellbahn-kamera-linux/)
+
 Zentrale Web-Oberfläche für die Kamerawagen einer Modellbahn: mehrere Raspberry Pi Zero 2 W mit Kamera-Modul werden per SSH gesteuert. Der Manager läuft als Docker-Container auf einem PC (amd64) oder einem Raspberry Pi 5 (arm64).
 
 - 📸 Fotos und 🎥 Videos pro Kamera auslösen, Video-Aufnahmen vorzeitig stoppen
