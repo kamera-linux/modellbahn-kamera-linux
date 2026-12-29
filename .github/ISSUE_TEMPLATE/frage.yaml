@@ -1,0 +1,29 @@
+name: ❓ Frage
+description: Hilfe bei Einrichtung oder Bedienung
+title: "[Frage] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Vieles steht im [README](https://github.com/kamera-linux/modellbahn-kamera-linux#readme) und in der Oberfläche unter „Hilfe“.
+
+        **Issues sind öffentlich.** Bitte keine Passwörter oder privaten Schlüssel einfügen.
+
+  - type: textarea
+    id: frage
+    attributes:
+      label: Deine Frage
+    validations:
+      required: true
+
+  - type: textarea
+    id: versucht
+    attributes:
+      label: Was hast du schon versucht?
+
+  - type: input
+    id: umgebung
+    attributes:
+      label: Version und Hardware
+      placeholder: v1.3.0, Manager auf Raspberry Pi 5, Wagen mit Zero 2 W

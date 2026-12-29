@@ -150,7 +150,7 @@ Die Oberfläche ist von oben nach unten aufgebaut:
 
 1. **Übersicht und Kamerawagen**: eine Kachel pro Wagen mit Status (online/offline/nimmt auf) und „bereit“. Ein Klick wählt den Wagen aus; beim Öffnen ist der erste bereite Wagen schon gewählt.
 2. **Laufende Aufnahmen** mit Fortschritt, Startversatz und Hinweisen, z. B. zu verlorenen Bildern.
-3. **Wagen** mit den Reitern Video, Foto und Einstellungen (Drehung) sowie **Alle Kamerawagen gleichzeitig**, beide mit Dauer-Schnellwahl von 10 s bis 60 min.
+3. **Wagen** mit den Reitern Video, Foto und Einstellungen (Drehung), darunter die Bildeinstellungen (Fokus, Belichtung, Farbe), sowie **Alle Kamerawagen gleichzeitig**, beide mit Dauer-Schnellwahl von 10 s bis 60 min.
 4. **Aufnahmen**: Videos und Fotos nach Tag, filterbar nach Wagen.
 5. **Zeitpläne** für Fotos in festen Abständen.
 
@@ -159,15 +159,17 @@ In der Kopfleiste öffnet **Monitoring** das Grafana-Dashboard, **Diagnose** tes
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/wagen-foto.webp" alt="Reiter Foto eines Wagens mit erweiterten Einstellungen"></td>
-    <td width="50%"><img src="docs/screenshots/hilfe.webp" alt="Hilfe-Fenster"></td>
+    <td width="50%"><img src="docs/screenshots/bildeinstellungen.webp" alt="Reiter Video eines Wagens mit geöffneten Bildeinstellungen"></td>
   </tr>
   <tr>
     <td align="center">Foto-Reiter mit Autofokus, HDR und Bildausschnitt</td>
-    <td align="center">Hilfe</td>
+    <td align="center">Video-Reiter mit Bildeinstellungen</td>
   </tr>
 </table>
 
-![Aufnahmen: Videos nach Tag gruppiert, Filter nach Wagen](docs/screenshots/aufnahmen.webp)
+![Hilfe-Fenster](docs/screenshots/hilfe.webp)
+
+![Aufnahmen: Fotos nach Tag gruppiert, Filter nach Wagen](docs/screenshots/aufnahmen.webp)
 
 Auf dem Handy stehen alle Bereiche untereinander, die Kopfleiste zeigt nur Symbole:
 
@@ -275,7 +277,7 @@ Der Manager ist für das Heimnetz gedacht und spricht nur HTTP. Nicht direkt ins
 - Der Kamera-Key wird nur lesend in den Container gemountet, der Container läuft ohne Root-Rechte, und SSH-Host-Keys werden beim ersten Kontakt gemerkt.
 - Grafana ist im ganzen Netz erreichbar, Prometheus und die Metriken nur lokal bzw. im Compose-Netz.
 
-Sicherheitslücken bitte nicht als öffentliches Issue melden, sondern über „Report a vulnerability“ im Reiter *Security* des Repositorys.
+Fehler, Wünsche und Fragen: [neues Issue anlegen](https://github.com/kamera-linux/modellbahn-kamera-linux/issues/new/choose). Sicherheitslücken bitte nicht als öffentliches Issue melden, sondern über „Report a vulnerability“ im Reiter *Security* des Repositorys.
 
 ## Troubleshooting
 

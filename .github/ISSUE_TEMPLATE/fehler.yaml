@@ -1,0 +1,91 @@
+name: 🐛 Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+title: "[Fehler] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden! Oft hilft schon der Abschnitt [Troubleshooting](https://github.com/kamera-linux/modellbahn-kamera-linux#troubleshooting) im README.
+
+        **Issues sind öffentlich.** Bitte Passwörter, private Schlüssel und öffentliche IP-Adressen aus Logs und Screenshots entfernen.
+
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was passiert?
+      description: Was geht schief, und was hättest du stattdessen erwartet?
+      placeholder: Die Aufnahme bricht nach etwa 10 s ab. Erwartet war ein Video von 1 min.
+    validations:
+      required: true
+
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: |
+        1. Kamerawagen-1 auswählen
+        2. Reiter „Video“, Dauer 1 min, mit Ton
+        3. „Aufnahme starten“
+    validations:
+      required: true
+
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Bereich
+      options:
+        - Video
+        - Foto
+        - Bildeinstellungen (Fokus, Belichtung, Farbe)
+        - Alle Kamerawagen gleichzeitig
+        - Ton / Mikrofon
+        - Zeitpläne
+        - Verbindung zum Wagen / Skript-Abgleich
+        - Weboberfläche
+        - Monitoring (Prometheus, Grafana)
+        - Installation / Docker
+        - Anderes
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Steht in der Weboberfläche oben neben dem Titel.
+      placeholder: v1.3.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation des Managers
+      options:
+        - Fertiges Image von GitHub
+        - Selbst gebaut (make up)
+        - Raspberry Pi 5 (make deploy-rpi5)
+        - Entwicklung (npm run dev)
+    validations:
+      required: true
+
+  - type: input
+    id: wagen
+    attributes:
+      label: Kamerawagen
+      description: Raspberry-Pi-Modell und Kamera, falls der Fehler einen Wagen betrifft
+      placeholder: Raspberry Pi Zero 2 W, Camera Module 3 Wide
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Ausgabe von `make logs` oder aus `data/logs/` rund um den Fehler. Wird automatisch als Code formatiert.
+      render: text
+
+  - type: textarea
+    id: weiteres
+    attributes:
+      label: Screenshots und weitere Angaben
+      description: Bei Anzeigefehlern bitte auch Browser und Gerät nennen.

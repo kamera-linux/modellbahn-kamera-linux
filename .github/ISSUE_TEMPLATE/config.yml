@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Dokumentation
+    url: https://github.com/kamera-linux/modellbahn-kamera-linux#readme
+    about: Installation, Bedienung und Troubleshooting
+  - name: 🔒 Sicherheitslücke melden
+    url: https://github.com/kamera-linux/modellbahn-kamera-linux/security/advisories/new
+    about: Bitte vertraulich melden, nicht als öffentliches Issue

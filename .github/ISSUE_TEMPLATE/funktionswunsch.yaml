@@ -1,0 +1,45 @@
+name: 💡 Funktionswunsch
+description: Eine neue Funktion oder Verbesserung vorschlagen
+title: "[Wunsch] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: ziel
+    attributes:
+      label: Was möchtest du erreichen?
+      description: Beschreibe die Situation auf der Anlage, nicht nur die technische Lösung.
+      placeholder: Ich möchte nachts automatisch Videos vom Bahnhof aufnehmen, bisher gehen Zeitpläne nur für Fotos.
+    validations:
+      required: true
+
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Wie könnte es aussehen?
+      description: Idee für Bedienung oder Verhalten, gern mit Skizze
+
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Bereich
+      options:
+        - Video und Foto
+        - Bildeinstellungen (Fokus, Belichtung, Farbe)
+        - Alle Kamerawagen gleichzeitig
+        - Ton / Mikrofon
+        - Zeitpläne
+        - Verwaltung der Aufnahmen
+        - Weboberfläche
+        - Monitoring (Prometheus, Grafana)
+        - Installation / Docker
+        - Kamerawagen (Hardware, Skripte)
+        - Dokumentation
+        - Anderes
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternativen
+    attributes:
+      label: Bisherige Lösung
+      description: Wie behilfst du dir im Moment?
