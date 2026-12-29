@@ -6,6 +6,8 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29 – Bildeinstellungen pro Wagen
+
 ### 🆕 Neu
 - Bildeinstellungen pro Wagen wie bei der Vogel-Kamera: fester Fokus, Belichtung (EV), Weißabgleich,
   Helligkeit, Kontrast, Sättigung, Schärfe und Gain. Sie werden in `devices.json` gespeichert und
