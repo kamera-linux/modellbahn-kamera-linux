@@ -28,6 +28,16 @@ describe('command building', () => {
     expect(argv[argv.indexOf('--roi') + 1]).toBe(payload);
   });
 
+  it('passes only image settings that differ from the default', () => {
+    const neutral = { lensPosition: null, ev: 0, awb: 'auto', brightness: 0, contrast: 1, saturation: 1, sharpness: 1, gain: null } as const;
+    expect(buildCaptureCommand('/tmp/x.jpg', {}, 0, undefined, neutral)).toBe(buildCaptureCommand('/tmp/x.jpg', {}, 0));
+
+    const changed = { ...neutral, lensPosition: 0, ev: -0.5, awb: 'indoor', saturation: 0, gain: 1 } as const;
+    const expected = '--lens-position 0 --ev -0.5 --awb indoor --saturation 0 --gain 1';
+    expect(buildCaptureCommand('/tmp/x.jpg', {}, 0, undefined, changed)).toContain(expected);
+    expect(buildRecordCommand('/tmp/x.mp4', {}, 0, undefined, undefined, changed)).toContain(expected);
+  });
+
   it('record command has a hard timeout above the duration and a pkill-able --output', () => {
     const cmd = buildRecordCommand('/tmp/Cam_1.mp4', { duration: 120 }, 0);
     expect(cmd).toMatch(/^exec timeout -k 10 180 python3 \S+\/camera-record\.py --output \/tmp\/Cam_1\.mp4 /);

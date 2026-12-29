@@ -9,6 +9,7 @@ import type {
   MediaFile,
   DiagnosticResult,
   Rotation,
+  ImageSettings,
   GroupRecordingRequest,
   GroupRecordingResult,
   AudioStatus,
@@ -25,6 +26,7 @@ export type {
   MediaFile,
   DiagnosticResult,
   Rotation,
+  ImageSettings,
   GroupRecordingRequest,
   GroupRecordingResult,
   AudioStatus,
@@ -61,6 +63,7 @@ export const api = {
   stopAll: () => http.post<{ stopped: string[]; failed: Array<{ cameraId: string; reason: string }> }>('/cameras/record/stop-all'),
   updateRotation: (id: string, photoRotation?: Rotation, videoRotation?: Rotation) =>
     http.put(`/cameras/${enc(id)}/rotation`, { photoRotation, videoRotation }),
+  updateImageSettings: (id: string, image: ImageSettings) => http.put<{ camera: Camera }>(`/cameras/${enc(id)}/image`, image),
 
   // Schedules
   getSchedules: () => http.get<CaptureSchedule[]>('/schedules'),

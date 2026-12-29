@@ -5,6 +5,7 @@ import { toast } from '../store/toastStore';
 import { api, errorMessage, type Camera } from '../api/client';
 import { isReady, notReadyReason } from './SyncBadge';
 import { AdvancedCaptureFields, defaultAdvanced, roiError, type AdvancedCaptureValue } from './AdvancedCaptureFields';
+import { ImageSettingsPanel } from './ImageSettingsPanel';
 import { RotationSettings } from './RotationSettings';
 import { DurationPicker, formatDuration } from './DurationPicker';
 
@@ -236,6 +237,8 @@ export const CameraPanel: React.FC = () => {
       {/* key: reset form state when another car is selected */}
       {tab === 'photo' && <PhotoTab key={camera.id} camera={camera} />}
       {tab === 'video' && <VideoTab key={camera.id} camera={camera} />}
+      {/* outside the tabs: the same settings apply to photos and videos */}
+      {tab !== 'settings' && <ImageSettingsPanel key={`image-${camera.id}`} camera={camera} />}
       {tab === 'settings' && <RotationSettings camera={camera} />}
     </section>
   );

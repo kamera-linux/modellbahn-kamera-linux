@@ -6,6 +6,8 @@ Usage:
   python3 camera-capture.py --output /tmp/x.jpg [--width 1920] [--height 1080] [--quality 90]
       [--rotate 0|90|180|270] [--roi x,y,w,h] [--autofocus-mode manual|auto|continuous]
       [--autofocus-range normal|macro|full] [--hdr off|auto] [--timeout 25]
+      [--lens-position 0-10] [--ev -2..2] [--awb auto|daylight|...] [--brightness -1..1]
+      [--contrast N] [--saturation N] [--sharpness N] [--gain N]
 """
 
 import argparse
@@ -43,10 +45,10 @@ def capture(args):
         # (measured on Camera Module 3 / Pi Zero 2 W); this way a 12 MP photo takes ~4 s.
         # The lens position, exposure and white balance carry over to the still frame.
         transform = cc.transform_for(args.rotate)
-        af = cc.autofocus_controls(picam2, args.autofocus_mode, args.autofocus_range)
+        ctrl = cc.capture_controls(picam2, args)
 
         still = picam2.create_still_configuration(
-            main={"size": (args.width, args.height)}, transform=transform, controls=dict(af)
+            main={"size": (args.width, args.height)}, transform=transform, controls=dict(ctrl)
         )
         picam2.configure(still)  # only to learn this mode's ScalerCropMaximum
         crop = cc.scaler_crop(picam2, roi, args.rotate, args.width, args.height)
@@ -55,7 +57,7 @@ def capture(args):
 
         pw = min(args.width, 1280)
         ph = max(2, round(pw * args.height / args.width / 2) * 2)  # same aspect ratio, even
-        preview = picam2.create_preview_configuration(main={"size": (pw, ph)}, transform=transform, controls=dict(af))
+        preview = picam2.create_preview_configuration(main={"size": (pw, ph)}, transform=transform, controls=dict(ctrl))
         picam2.configure(preview)
         crop = cc.scaler_crop(picam2, roi, args.rotate, pw, ph)
         if crop:

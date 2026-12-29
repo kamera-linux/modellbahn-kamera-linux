@@ -1,6 +1,6 @@
 import React from 'react';
 
-const PRESETS = [10, 30, 60, 5 * 60, 15 * 60, 30 * 60, 60 * 60];
+const PRESETS = [10, 30, ...[1, 2, 3, 4, 5, 10, 15, 30, 60].map(min => min * 60)];
 
 export const formatDuration = (s: number) =>
   s < 60 ? `${s} s` : s % 60 === 0 ? `${s / 60} min` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min`;

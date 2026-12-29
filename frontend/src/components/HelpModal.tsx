@@ -50,6 +50,12 @@ export const HelpModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             vollständig.
           </li>
           <li>
+            <strong className="text-fg">Bildeinstellungen</strong>: fester Fokus, Belichtung, Weißabgleich, Helligkeit, Kontrast, Sättigung,
+            Schärfe und Gain. Sie werden pro Wagen sofort gespeichert und gelten ab der nächsten Aufnahme für Fotos und Videos, auch bei „Alle
+            aufnehmen“ und in Zeitplänen. Ein fester Fokus ersetzt den Autofokus. Bei wenig Licht zuerst die Belichtung erhöhen; hoher Gain
+            verstärkt das Rauschen.
+          </li>
+          <li>
             <strong className="text-fg">Einstellungen</strong>: Drehung für Fotos und Videos, falls die Kamera kopfüber oder seitlich eingebaut ist.
           </li>
         </ul>

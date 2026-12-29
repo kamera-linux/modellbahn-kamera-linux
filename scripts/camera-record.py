@@ -10,6 +10,8 @@ Usage:
   python3 camera-record.py --output /tmp/x.mp4 --duration 60 [--width 1920] [--height 1080]
       [--rotate 0|90|180|270] [--roi x,y,w,h] [--autofocus-mode ...] [--autofocus-range ...]
       [--hdr off|auto] [--fps 30] [--bitrate 5000000] [--timeout N]
+      [--lens-position 0-10] [--ev -2..2] [--awb auto|daylight|...] [--brightness -1..1]
+      [--contrast N] [--saturation N] [--sharpness N] [--gain N]
 """
 
 import argparse
@@ -109,7 +111,7 @@ def record(args):
     picam2 = Picamera2()
     recording = False
     try:
-        ctrl = cc.autofocus_controls(picam2, args.autofocus_mode, args.autofocus_range)
+        ctrl = cc.capture_controls(picam2, args)
         ctrl["FrameRate"] = args.fps
         config = picam2.create_video_configuration(
             main={"size": (args.width, args.height), "format": "YUV420"},

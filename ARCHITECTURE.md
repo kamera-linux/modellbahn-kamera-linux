@@ -168,7 +168,7 @@ sequenceDiagram
 
 | Datei | Zweck |
 |---|---|
-| `camera_common.py` | Rotation, ROI → `ScalerCrop`, Autofokus, HDR, gemeinsame Argumente |
+| `camera_common.py` | Rotation, ROI → `ScalerCrop`, Autofokus, HDR, Bildeinstellungen, gemeinsame Argumente |
 | `camera-capture.py` | Foto: Autofokus und Belichtung in schneller Vorschau-Auflösung, dann Umschalten in den Still-Modus nur für die Aufnahme (12 MP in ~4–8 s statt Timeout) |
 | `camera-record.py` | Video H.264 → MP4 im eigenen Prozess via PyAV mit echten Zeitstempeln (Fallback: externes ffmpeg), sauberer Stopp bei SIGINT/SIGTERM |
 | `setup-rpi-zero.sh` | Pakete (`python3-picamera2`, `python3-av`, `python3-pil`, `ffmpeg`, `v4l-utils`, …) und Kamera-Check |
@@ -179,6 +179,8 @@ sequenceDiagram
 **Rotation**: 180° übernimmt der ISP (`Transform(hflip, vflip)`) ohne Rechenaufwand. 90°/270° kann der ISP nicht. Fotos dreht deshalb Pillow nach der Aufnahme. Aus 1920×1080 wird dabei ein Hochformat-Foto mit 1080×1920, denn die Auflösung bezieht sich immer auf den Sensor. Videos bekommen ein Rotations-Flag im MP4-Container (ohne Neukodierung, das ist auf dem Zero 2 W zu langsam), und der Player dreht beim Abspielen.
 
 **ROI**: Die Angabe bezieht sich auf das fertige (gedrehte) Bild. Bei 90°/270° wird sie in Sensor-Koordinaten zurückgerechnet. Bei 180° ist das nicht nötig, weil `ScalerCrop` die Sensor-Spiegelung schon berücksichtigt (auf Camera Module 3 geprüft). `ScalerCrop` wird erst nach `configure()` gesetzt und auf das Seitenverhältnis der Ausgabe erweitert, damit das Bild nicht verzerrt.
+
+**Bildeinstellungen** (Fokus, EV, AWB, Helligkeit, Kontrast, Sättigung, Schärfe, Gain) stehen pro Kamera unter `image` in `devices.json` und gelten für jede Aufnahme dieser Kamera, auch in Gruppen und Zeitplänen. Der Manager übergibt nur Werte, die vom Standard abweichen. Ein fester Fokus (`--lens-position`) schaltet den Autofokus ab.
 
 **Autofokus/HDR**: werden nur gesetzt, wenn die Kamera sie unterstützt (Camera Module 3). Sonst schreibt das Skript eine Warnung nach stderr und macht ohne weiter.
 

@@ -48,6 +48,12 @@ cameraRouter.put(
   wrap(req => getCameraManager().updateRotation(req.params.id, req.body.photoRotation, req.body.videoRotation))
 );
 
+cameraRouter.put(
+  '/:id/image',
+  validateBody(schemas.image),
+  wrap(req => getCameraManager().updateImageSettings(req.params.id, req.body))
+);
+
 export const sessionsRouter = express.Router();
 
 sessionsRouter.get('/', wrap(() => getCameraManager().getRecordingSessions()));

@@ -34,6 +34,19 @@ describe('capture schema', () => {
   });
 });
 
+describe('image schema', () => {
+  const neutral = { lensPosition: null, ev: 0, awb: 'auto', brightness: 0, contrast: 1, saturation: 1, sharpness: 1, gain: null };
+
+  it('fills in neutral values', () => {
+    expect(validate(schemas.image, {})).toEqual(neutral);
+    expect(validate(schemas.image, { lensPosition: 0, ev: -1.5 })).toEqual({ ...neutral, lensPosition: 0, ev: -1.5 });
+  });
+
+  it.each([{ lensPosition: 11 }, { ev: 3 }, { awb: 'auto; id' }, { contrast: 0 }, { gain: 0 }, { brightness: 'x' }])('rejects %j', body => {
+    expect(() => validate(schemas.image, body)).toThrow(HttpError);
+  });
+});
+
 describe('recording schema', () => {
   it('limits duration', () => {
     expect(() => validate(schemas.recording, { duration: 0 })).toThrow();

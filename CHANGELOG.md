@@ -6,6 +6,12 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### 🆕 Neu
+- Bildeinstellungen pro Wagen wie bei der Vogel-Kamera: fester Fokus, Belichtung (EV), Weißabgleich,
+  Helligkeit, Kontrast, Sättigung, Schärfe und Gain. Sie werden in `devices.json` gespeichert und
+  gelten für Fotos, Videos, Gruppenaufnahmen und Zeitpläne
+- Schnellauswahl der Videodauer um 2, 3, 4 und 10 Minuten ergänzt
+
 ## [1.2.2] - 2026-11-18 – Mikrofontest mit automatischer Verstärkung
 
 ### 🐛 Behoben

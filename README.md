@@ -9,6 +9,7 @@ Zentrale Web-Oberfläche für die Kamerawagen einer Modellbahn: mehrere Raspberr
 - 🎤 Ton vom Mikrofon des Servers (Laptop oder Pi 5) automatisch in die Videos gemischt
 - ⏱️ Zeitpläne: alle 1–10 Minuten Fotos, optional nur in einem Zeitfenster (auch über Mitternacht), bleiben über Neustarts erhalten
 - 🔄 Rotation pro Kamera (getrennt für Foto/Video), ROI/Zoom, Autofokus und HDR (Camera Module 3)
+- 🎨 Bildeinstellungen pro Kamera: fester Fokus, Belichtung (EV), Weißabgleich, Helligkeit, Kontrast, Sättigung, Schärfe, Gain
 - 🗂️ Galerie mit Vorschaubildern, nach Tag gruppiert und nach Wagen filterbar, Großansicht für Fotos, Video-Player im Browser
 - 🎞️ Videos mit konstanten 30 fps für Schnittprogramme wie Kdenlive; verlorene Bilder werden auf dem Server ausgeglichen
 - 📊 Optionales Monitoring mit Prometheus und Grafana, direkt aus der Oberfläche erreichbar
@@ -181,7 +182,7 @@ Auf dem Handy stehen alle Bereiche untereinander, die Kopfleiste zeigt nur Symbo
 | `data/schedules.json` | Zeitpläne |
 | `data/known_hosts.json` | gemerkte SSH-Host-Keys. Nach einer Neuinstallation eines Pis dessen Eintrag löschen |
 | `data/logs/` | Logs (rotierend, je 5 × 5 MB) |
-| `config/devices.json` | Kameras und Rotation (wird beim Ändern der Rotation in der UI gespeichert) |
+| `config/devices.json` | Kameras, Rotation und Bildeinstellungen (Änderungen in der UI werden hier gespeichert) |
 
 `data/`, `config/devices.json` und `.env` sind in `.gitignore`.
 
@@ -202,6 +203,7 @@ Alle Endpunkte außer `/health` verlangen den Login, sofern `AUTH_PASSWORD` gese
 | POST | `/api/cameras/record/stop-all` | Alle laufenden Aufnahmen beenden |
 | GET / POST | `/api/system/audio`, `/api/system/audio/test` | Mikrofon-Status / 1-s-Pegeltest |
 | PUT | `/api/cameras/:id/rotation` | `{photoRotation, videoRotation}` (0/90/180/270) |
+| PUT | `/api/cameras/:id/image` | `{lensPosition, ev, awb, brightness, contrast, saturation, sharpness, gain}` – fehlende Felder werden auf den Standard gesetzt; `lensPosition`/`gain`: `null` = automatisch |
 | GET/POST | `/api/schedules` | Zeitpläne auflisten / anlegen |
 | PUT/DELETE | `/api/schedules/:id` | Zeitplan ändern (z.B. `{enabled: true}`) / löschen |
 | GET | `/api/schedules/status/all` | Fortschritt, nächste Ausführung, letzter Fehler |

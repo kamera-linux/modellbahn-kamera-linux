@@ -17,6 +17,7 @@ const cam = (id: string, status: Camera['status'], ready: boolean): Camera => ({
   lastSeen: status === 'offline' ? undefined : new Date(1_700_000_000_000),
   photoRotation: 0,
   videoRotation: 0,
+  image: { lensPosition: null, ev: 0, awb: 'auto', brightness: 0, contrast: 1, saturation: 1, sharpness: 1, gain: null },
   sync: { state: ready ? 'ready' : 'unknown' }
 });
 

@@ -3,6 +3,7 @@
     python3 -I scripts/test_camera_common.py
 """
 
+import argparse
 import sys
 import types
 import unittest
@@ -10,7 +11,14 @@ from pathlib import Path
 
 stub = types.ModuleType("libcamera")
 stub.Transform = lambda **kw: kw
-stub.controls = types.SimpleNamespace()
+stub.controls = types.SimpleNamespace(
+    AfModeEnum=types.SimpleNamespace(Manual="af-manual", Auto="af-auto", Continuous="af-continuous"),
+    AfRangeEnum=types.SimpleNamespace(Normal="normal", Macro="macro", Full="full"),
+    AwbModeEnum=types.SimpleNamespace(
+        Auto="Auto", Daylight="Daylight", Cloudy="Cloudy", Tungsten="Tungsten", Fluorescent="Fluorescent", Indoor="Indoor"
+    ),
+    AnalogueGainModeEnum=types.SimpleNamespace(Manual="gain-manual"),
+)
 sys.modules["libcamera"] = stub
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -78,6 +86,42 @@ class ParseRoi(unittest.TestCase):
         for bad in ("1,2,3", "a,b,c,d", "0.6,0,0.5,0.5"):
             with self.assertRaises(SystemExit):
                 cc.parse_roi(bad)
+
+
+class ImageControls(unittest.TestCase):
+    basic = ("ExposureValue", "Brightness", "Contrast", "Saturation", "Sharpness", "AnalogueGain", "AwbMode")
+    focus = ("AfMode", "AfRange", "LensPosition")
+
+    def controls(self, *argv, available=basic + focus):
+        parser = argparse.ArgumentParser()
+        cc.add_common_arguments(parser)
+        cam = FakeCam()
+        cam.camera_controls = dict.fromkeys(available)
+        args = parser.parse_args(["--output", "x", *argv])
+        return cc.capture_controls(cam, args), args
+
+    def test_nothing_set_leaves_camera_defaults(self):
+        self.assertEqual(self.controls()[0], {"AfMode": "af-manual", "AfRange": "normal"})
+
+    def test_values_including_zero_and_negative(self):
+        ctrl, _ = self.controls("--ev", "-0.5", "--saturation", "0", "--awb", "indoor", "--brightness", "-1")
+        self.assertEqual(ctrl["ExposureValue"], -0.5)
+        self.assertEqual(ctrl["Saturation"], 0)
+        self.assertEqual(ctrl["Brightness"], -1)
+        self.assertEqual(ctrl["AwbMode"], "Indoor")
+
+    def test_fixed_focus_overrides_autofocus(self):
+        ctrl, args = self.controls("--lens-position", "0", "--autofocus-mode", "auto")
+        self.assertEqual((ctrl["AfMode"], ctrl["LensPosition"]), ("af-manual", 0))
+        self.assertEqual(args.autofocus_mode, "manual")
+
+    def test_fixed_focus_is_ignored_without_lens_motor(self):
+        self.assertEqual(self.controls("--lens-position", "5", available=self.basic)[0], {})
+
+    def test_gain_switches_off_automatic_gain_if_supported(self):
+        self.assertNotIn("AnalogueGainMode", self.controls("--gain", "2")[0])
+        ctrl, _ = self.controls("--gain", "2", available=self.basic + ("AnalogueGainMode",))
+        self.assertEqual((ctrl["AnalogueGain"], ctrl["AnalogueGainMode"]), (2, "gain-manual"))
 
 
 if __name__ == "__main__":

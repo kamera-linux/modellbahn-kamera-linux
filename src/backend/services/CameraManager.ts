@@ -6,7 +6,7 @@ import { RecordingManager } from './RecordingManager.js';
 import { logger } from '../utils/logger.js';
 import { buildCommand } from '../utils/shell.js';
 import { appConfig, paths, thumbFor } from '../config.js';
-import { HttpError } from '../validation.js';
+import { HttpError, schemas, validate } from '../validation.js';
 import { AudioRecorder, AudioHandle, parseAudioInput, parseAudioGain } from './AudioRecorder.js';
 import { finalizeVideo } from './videoFinalize.js';
 import { ScriptSync } from './ScriptSync.js';
@@ -15,6 +15,7 @@ import type {
   Camera,
   CaptureOptions,
   RecordingOptions,
+  ImageSettings,
   RecordingSession,
   Rotation,
   GroupRecordingRequest,
@@ -25,6 +26,16 @@ export type { Camera, CaptureOptions, RecordingOptions };
 
 const ROTATIONS: Rotation[] = [0, 90, 180, 270];
 const toRotation = (v: unknown): Rotation => (ROTATIONS.includes(v as Rotation) ? (v as Rotation) : 0);
+
+/** Stored image settings; invalid values in devices.json must not disable the camera. */
+function toImageSettings(v: unknown, cameraId: string): ImageSettings {
+  try {
+    return validate<ImageSettings>(schemas.image, v);
+  } catch (err) {
+    logger.warn(`Ignoring invalid image settings of ${cameraId}: ${(err as Error).message}`);
+    return validate<ImageSettings>(schemas.image, {});
+  }
+}
 
 /** File-system safe camera name for media filenames. */
 export const safeName = (name: string) => name.replace(/[^A-Za-z0-9_-]+/g, '_');
@@ -38,27 +49,48 @@ export const fileTimestamp = (d = new Date(), withMillis = false) => {
 
 const target = (c: Camera): SSHTarget => ({ host: c.host, user: c.user, port: c.port });
 
+/** Only values that differ from the camera default are passed on. */
+function imageArgs(image: ImageSettings): Array<string | number> {
+  const args: Array<string | number> = [];
+  if (image.lensPosition !== null) args.push('--lens-position', image.lensPosition);
+  if (image.ev !== 0) args.push('--ev', image.ev);
+  if (image.awb !== 'auto') args.push('--awb', image.awb);
+  if (image.brightness !== 0) args.push('--brightness', image.brightness);
+  if (image.contrast !== 1) args.push('--contrast', image.contrast);
+  if (image.saturation !== 1) args.push('--saturation', image.saturation);
+  if (image.sharpness !== 1) args.push('--sharpness', image.sharpness);
+  if (image.gain !== null) args.push('--gain', image.gain);
+  return args;
+}
+
 /** Arguments understood by both Pi scripts. */
-function commonArgs(options: CaptureOptions, rotation: Rotation): Array<string | number> {
+function commonArgs(options: CaptureOptions, rotation: Rotation, image?: ImageSettings): Array<string | number> {
   const [width, height] = (options.resolution || '1920x1080').split('x');
   const args: Array<string | number> = ['--width', width, '--height', height, '--rotate', rotation];
   if (options.autofocusMode) args.push('--autofocus-mode', options.autofocusMode);
   if (options.autofocusRange) args.push('--autofocus-range', options.autofocusRange);
   if (options.hdr) args.push('--hdr', options.hdr);
   if (options.roi) args.push('--roi', options.roi);
+  if (image) args.push(...imageArgs(image));
   return args;
 }
 
 // The program part (incl. script path from trusted config) stays unquoted so `~` expands;
 // every user-influenced value goes through shellQuote via buildCommand.
 // `exec` replaces the remote shell, so pkill in stopRecording only hits timeout/python.
-export function buildCaptureCommand(remoteFile: string, options: CaptureOptions, rotation: Rotation, thumbFile?: string): string {
+export function buildCaptureCommand(
+  remoteFile: string,
+  options: CaptureOptions,
+  rotation: Rotation,
+  thumbFile?: string,
+  image?: ImageSettings
+): string {
   return buildCommand(`exec timeout -k 10 30 python3 ${appConfig.remoteScriptDir}/camera-capture.py`, [
     '--output', remoteFile,
     ...(thumbFile ? ['--thumbnail', thumbFile] : []),
     '--quality', options.quality ?? 90,
     '--timeout', 25,
-    ...commonArgs(options, rotation)
+    ...commonArgs(options, rotation, image)
   ]);
 }
 
@@ -73,7 +105,8 @@ export function buildRecordCommand(
   options: RecordingOptions,
   rotation: Rotation,
   thumbFile?: string,
-  remoteStartAt?: number
+  remoteStartAt?: number,
+  image?: ImageSettings
 ): string {
   const duration = options.duration ?? 5;
   const wait = remoteStartAt ? Math.max(0, Math.ceil(remoteStartAt - Date.now() / 1000)) : 0;
@@ -84,7 +117,7 @@ export function buildRecordCommand(
     ...(thumbFile ? ['--thumbnail', thumbFile] : []),
     ...(remoteStartAt ? ['--start-at', remoteStartAt.toFixed(3)] : []),
     '--timeout', duration + 45,
-    ...commonArgs(options, rotation)
+    ...commonArgs(options, rotation, image)
   ]);
 }
 
@@ -137,6 +170,7 @@ export class CameraManager {
           status: 'offline',
           photoRotation: toRotation(cam.photoRotation ?? cam.rotation),
           videoRotation: toRotation(cam.videoRotation ?? cam.rotation),
+          image: toImageSettings(cam.image, String(cam.id)),
           sync: { state: 'unknown' }
         });
       }
@@ -292,7 +326,7 @@ export class CameraManager {
       const localFile = join(paths.photosDir, filename);
 
       try {
-        await this.ssh.exec(target(camera), buildCaptureCommand(remoteFile, options, camera.photoRotation, remoteThumb));
+        await this.ssh.exec(target(camera), buildCaptureCommand(remoteFile, options, camera.photoRotation, remoteThumb, camera.image));
         const dl = process.hrtime.bigint();
         await this.ssh.downloadFile(target(camera), remoteFile, localFile);
         metrics.downloadSeconds.observe({ camera: cameraId, kind: 'photo' }, since(dl));
@@ -382,7 +416,7 @@ export class CameraManager {
 
         const result = await this.ssh.exec(
           target(camera),
-          buildRecordCommand(f.remoteFile, options, camera.videoRotation, f.remoteThumb, remoteStartAt)
+          buildRecordCommand(f.remoteFile, options, camera.videoRotation, f.remoteThumb, remoteStartAt, camera.image)
         );
         const remoteStarted = parseStartedAt(result.stdout);
         if (remoteStarted !== null) {
@@ -538,21 +572,37 @@ export class CameraManager {
     return this.recordings.getSession(sessionId);
   }
 
-  async updateRotation(cameraId: string, photoRotation?: Rotation, videoRotation?: Rotation) {
-    const camera = this.requireCamera(cameraId);
-
+  /** Change one camera's entry in devices.json. */
+  private updateDevicesEntry(cameraId: string, change: (entry: Record<string, unknown>) => void) {
     const config = JSON.parse(readFileSync(paths.devicesFile, 'utf-8'));
-    const entry = (config.cameras ?? []).find((c: { id: string }) => c.id === cameraId);
+    const entry = (config.cameras ?? []).find((c: { id: unknown }) => String(c.id) === cameraId);
     if (!entry) throw new HttpError(404, 'Camera not found in devices.json');
 
-    if (photoRotation !== undefined) entry.photoRotation = photoRotation;
-    if (videoRotation !== undefined) entry.videoRotation = videoRotation;
-    delete entry.rotation;
+    change(entry);
 
     // Atomic write: write temp file, then rename.
     const tmp = `${paths.devicesFile}.tmp`;
     writeFileSync(tmp, JSON.stringify(config, null, 2) + '\n');
     renameSync(tmp, paths.devicesFile);
+  }
+
+  updateImageSettings(cameraId: string, image: ImageSettings) {
+    const camera = this.requireCamera(cameraId);
+    this.updateDevicesEntry(cameraId, entry => {
+      entry.image = image;
+    });
+    camera.image = image;
+    logger.info(`Image settings updated for ${cameraId}`, image);
+    return { success: true, cameraId, camera };
+  }
+
+  async updateRotation(cameraId: string, photoRotation?: Rotation, videoRotation?: Rotation) {
+    const camera = this.requireCamera(cameraId);
+    this.updateDevicesEntry(cameraId, entry => {
+      if (photoRotation !== undefined) entry.photoRotation = photoRotation;
+      if (videoRotation !== undefined) entry.videoRotation = videoRotation;
+      delete entry.rotation;
+    });
 
     if (photoRotation !== undefined) camera.photoRotation = photoRotation;
     if (videoRotation !== undefined) camera.videoRotation = videoRotation;

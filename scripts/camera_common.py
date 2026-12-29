@@ -112,6 +112,56 @@ def autofocus_controls(picam2, mode, af_range):
     return ctrl
 
 
+AWB_MODES = {
+    "auto": "Auto",
+    "daylight": "Daylight",
+    "cloudy": "Cloudy",
+    "tungsten": "Tungsten",
+    "fluorescent": "Fluorescent",
+    "indoor": "Indoor",
+}
+
+
+def image_controls(picam2, args):
+    """Controls for the image settings. Options that were not given stay at the camera default."""
+    available = picam2.camera_controls
+    wanted = {
+        "ExposureValue": args.ev,
+        "Brightness": args.brightness,
+        "Contrast": args.contrast,
+        "Saturation": args.saturation,
+        "Sharpness": args.sharpness,
+        "AnalogueGain": args.gain,
+        "LensPosition": args.lens_position,
+    }
+    if args.awb is not None:
+        wanted["AwbMode"] = getattr(controls.AwbModeEnum, AWB_MODES[args.awb])
+
+    ctrl = {}
+    for name, value in wanted.items():
+        if value is None:
+            continue
+        if name not in available:
+            warn(f"camera does not support {name}, ignoring it")
+            continue
+        ctrl[name] = value
+    # Newer libcamera ignores AnalogueGain while the gain is still in automatic mode.
+    if "AnalogueGain" in ctrl and "AnalogueGainMode" in available:
+        ctrl["AnalogueGainMode"] = controls.AnalogueGainModeEnum.Manual
+    return ctrl
+
+
+def capture_controls(picam2, args):
+    """Focus and image settings for a camera configuration."""
+    # A fixed focus only works in manual mode, so it overrides the autofocus options.
+    if args.lens_position is not None:
+        args.autofocus_mode = "manual"
+    return {
+        **autofocus_controls(picam2, args.autofocus_mode, args.autofocus_range),
+        **image_controls(picam2, args),
+    }
+
+
 def has_autofocus(picam2):
     return "AfMode" in picam2.camera_controls
 
@@ -149,6 +199,14 @@ def add_common_arguments(parser):
     parser.add_argument("--roi", default="", help="Region of interest x,y,w,h (0.0-1.0)")
     parser.add_argument("--autofocus-mode", default="manual", choices=["manual", "auto", "continuous"])
     parser.add_argument("--autofocus-range", default="normal", choices=["normal", "macro", "full"])
+    parser.add_argument("--lens-position", type=float, help="Fixed focus in dioptres (0 = infinity, 10 = 10 cm)")
+    parser.add_argument("--ev", type=float, help="Exposure compensation (-2 to 2)")
+    parser.add_argument("--awb", choices=list(AWB_MODES), help="White balance")
+    parser.add_argument("--brightness", type=float, help="-1 to 1, 0 = normal")
+    parser.add_argument("--contrast", type=float, help="1 = normal")
+    parser.add_argument("--saturation", type=float, help="0 = greyscale, 1 = normal")
+    parser.add_argument("--sharpness", type=float, help="0 = none, 1 = normal")
+    parser.add_argument("--gain", type=float, help="Fixed analogue gain (default: automatic)")
     parser.add_argument("--hdr", default="off", choices=["off", "auto"])
     parser.add_argument("--thumbnail", default="", help="Also write a small JPEG preview to this path")
 

@@ -7,6 +7,20 @@ export type AutofocusMode = 'manual' | 'continuous' | 'auto';
 export type AutofocusRange = 'normal' | 'macro' | 'full';
 export type HdrMode = 'auto' | 'off';
 
+export type AwbMode = 'auto' | 'daylight' | 'cloudy' | 'tungsten' | 'fluorescent' | 'indoor';
+
+/** Image settings stored per camera car; they apply to every photo and video of that car. */
+export interface ImageSettings {
+  lensPosition: number | null; // dioptres, 0 = infinity, 10 = 10 cm; null = use the autofocus options
+  ev: number; // -2 to 2
+  awb: AwbMode;
+  brightness: number; // -1 to 1
+  contrast: number; // 0.5 to 2
+  saturation: number; // 0 to 2
+  sharpness: number; // 0 to 2
+  gain: number | null; // 1 to 8; null = automatic
+}
+
 export interface ScriptSyncStatus {
   state: 'unknown' | 'checking' | 'syncing' | 'ready' | 'error';
   version?: string; // script bundle version on the manager
@@ -27,6 +41,7 @@ export interface Camera {
   lastSeen?: string | Date;
   photoRotation: Rotation;
   videoRotation: Rotation;
+  image: ImageSettings;
   sync: ScriptSyncStatus; // only "ready" cameras may capture/record
 }
 

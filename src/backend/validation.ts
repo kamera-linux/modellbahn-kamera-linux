@@ -51,7 +51,21 @@ const captureFields = {
   roi
 };
 
+const setting = (min: number, max: number) => Joi.number().min(min).max(max);
+
 export const schemas = {
+  // Always a complete set: missing fields fall back to neutral values.
+  image: Joi.object({
+    lensPosition: setting(0, 10).allow(null).default(null),
+    ev: setting(-2, 2).default(0),
+    awb: Joi.string().valid('auto', 'daylight', 'cloudy', 'tungsten', 'fluorescent', 'indoor').default('auto'),
+    brightness: setting(-1, 1).default(0),
+    contrast: setting(0.5, 2).default(1),
+    saturation: setting(0, 2).default(1),
+    sharpness: setting(0, 2).default(1),
+    gain: setting(1, 8).allow(null).default(null)
+  }),
+
   capture: Joi.object(captureFields),
 
   recording: Joi.object({
