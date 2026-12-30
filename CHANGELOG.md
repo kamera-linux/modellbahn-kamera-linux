@@ -9,6 +9,7 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 ### 🔧 Sonstiges
 - Issue-Vorlagen für Fehler, Funktionswünsche und Fragen
 - Screenshots im README auf dem Stand von v1.3.0, neu: Bildeinstellungen
+- README: Kamerawagen zum Selberdrucken – Druckmodell auf MakerWorld, Bauteile und Foto
 
 ## [1.3.0] - 2026-12-29 – Bildeinstellungen pro Wagen
 

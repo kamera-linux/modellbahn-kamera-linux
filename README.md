@@ -21,6 +21,28 @@ Aufbau und Datenfluss: siehe [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ![Weboberfläche: Übersicht, Kamerawagen, Steuerung eines Wagens und aller Wagen gleichzeitig](docs/screenshots/oberflaeche.webp)
 
+## Kamerawagen zum Selberdrucken
+
+Den Wagen gibt es als Druckmodell: **[Kamerawagen auf MakerWorld](https://makerworld.com/de/models/3972509-video-train-raspberry-pi-ups-hat)**
+
+![Blauer Kamerawagen aus dem 3D-Drucker ohne Haube auf einer Modellbahn: vorn die Kamera, dahinter der Akku unter dem UPS-HAT](docs/fotos/kamerawagen-druckmodell.webp)
+
+Das Foto zeigt den Wagen ohne Haube. Im Wagen fahren mit:
+
+| Bauteil | Aufgabe |
+|---|---|
+| Raspberry Pi Zero 2 W | nimmt Fotos und Videos auf, ist per WLAN mit dem Manager verbunden |
+| Kamera-Modul (im Foto: Camera Module 3 Wide) | filmt die Anlage aus Sicht des Zuges |
+| UPS-HAT mit Akku (im Foto: UPS HAT (C)) | versorgt den Pi, der Wagen braucht keinen Strom von der Schiene |
+
+So wird daraus ein Kamerawagen:
+
+1. Wagen drucken und die Technik einbauen.
+2. Raspberry Pi OS Lite auf die SD-Karte schreiben, dabei WLAN und SSH einstellen.
+3. Weiter mit dem [Schnellstart](#schnellstart): Schlüssel auf den Pi kopieren, Wagen in `config/devices.json` eintragen, `make setup-cameras` ausführen.
+
+Unsere Wagen fahren auf einer H0-Anlage. Vor der ersten Fahrt prüfen, ob der Wagen durch Tunnel und an Bahnsteigen vorbei passt. Die Software ist von Wagen und Spurweite unabhängig.
+
 ## Schnellstart
 
 ### 1. SSH-Schlüssel für die Kameras
